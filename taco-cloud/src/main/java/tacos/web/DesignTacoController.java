@@ -1,5 +1,6 @@
 package tacos.web;
 
+import java.security.Principal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -20,7 +21,10 @@ import tacos.Ingredient;
 import tacos.Ingredient.Type;
 import tacos.TacoOrder;
 import tacos.Taco;
+import tacos.User;
 import tacos.data.IngredientRepository;
+import tacos.data.TacoRepository;
+import tacos.data.UserRepository;
 
 @Slf4j
 @Controller
@@ -30,9 +34,14 @@ public class DesignTacoController {
 
   private final IngredientRepository ingredientRepo;
 
+  private UserRepository userRepo;
+
   public DesignTacoController(
-        IngredientRepository ingredientRepo) {
+        IngredientRepository ingredientRepo,
+        TacoRepository tacoRepo,
+        UserRepository userRepo) {
     this.ingredientRepo = ingredientRepo;
+    this.userRepo = userRepo;
   }
 
   @ModelAttribute
@@ -42,7 +51,7 @@ public class DesignTacoController {
 
     Type[] types = Ingredient.Type.values();
     for (Type type : types) {
-      model.addAttribute(type.name().toLowerCase(),
+      model.addAttribute(type.toString().toLowerCase(),
           filterByType(ingredients, type));
     }
   }
@@ -57,6 +66,13 @@ public class DesignTacoController {
     return new Taco();
   }
 
+  @ModelAttribute(name = "user")
+  public User user(Principal principal) {
+	    String username = principal.getName();
+	    User user = userRepo.findByUsername(username);
+	    return user;
+  }
+
   @GetMapping
   public String showDesignForm() {
     return "design";
@@ -65,16 +81,15 @@ public class DesignTacoController {
   @PostMapping
   public String processTaco(
       @Valid Taco taco, Errors errors,
-      @ModelAttribute TacoOrder tacoOrder) {
+      @ModelAttribute TacoOrder order) {
+
+    log.info("   --- Saving taco");
 
     if (errors.hasErrors()) {
       return "design";
     }
 
-    tacoOrder.addTaco(taco);
-    log.info("Taco submitted: {}", taco);
-
-    return "redirect:/cart";
+    return "redirect:/orders/current";
   }
 
   private Iterable<Ingredient> filterByType(
