@@ -23,22 +23,19 @@ import tacos.TacoOrder;
 import tacos.Taco;
 import tacos.User;
 import tacos.data.IngredientRepository;
-import tacos.data.TacoRepository;
 import tacos.data.UserRepository;
 
 @Slf4j
 @Controller
-@RequestMapping("/design")
-@SessionAttributes("tacoOrder")
+@RequestMapping("/design") //request ที่ URL ขึ้นต้นด้วย /design จะมาที่คลาสนี้
+@SessionAttributes("tacoOrder") //ออบเจ็กต์ชื่อ tacoOrder ที่อยู่ใน model จะถูกเก็บลง session ด้วย ทำให้ตอน POST /design ภายหลังยังใช้ order เดิมต่อได้ (ทาโก้ที่เพิ่มไว้ไม่หาย)
 public class DesignTacoController {
 
   private final IngredientRepository ingredientRepo;
-
-  private UserRepository userRepo;
+  private final UserRepository userRepo;
 
   public DesignTacoController(
         IngredientRepository ingredientRepo,
-        TacoRepository tacoRepo,
         UserRepository userRepo) {
     this.ingredientRepo = ingredientRepo;
     this.userRepo = userRepo;
@@ -51,7 +48,7 @@ public class DesignTacoController {
 
     Type[] types = Ingredient.Type.values();
     for (Type type : types) {
-      model.addAttribute(type.toString().toLowerCase(),
+      model.addAttribute(type.name().toLowerCase(),
           filterByType(ingredients, type));
     }
   }
@@ -68,9 +65,9 @@ public class DesignTacoController {
 
   @ModelAttribute(name = "user")
   public User user(Principal principal) {
-	    String username = principal.getName();
-	    User user = userRepo.findByUsername(username);
-	    return user;
+    String username = principal.getName();
+    User user = userRepo.findByUsername(username);
+    return user;
   }
 
   @GetMapping
@@ -81,15 +78,16 @@ public class DesignTacoController {
   @PostMapping
   public String processTaco(
       @Valid Taco taco, Errors errors,
-      @ModelAttribute TacoOrder order) {
-
-    log.info("   --- Saving taco");
+      @ModelAttribute TacoOrder tacoOrder) {
 
     if (errors.hasErrors()) {
       return "design";
     }
 
-    return "redirect:/orders/current";
+    tacoOrder.addTaco(taco);
+    log.info("Taco submitted: {}", taco);
+
+    return "redirect:/cart";
   }
 
   private Iterable<Ingredient> filterByType(
