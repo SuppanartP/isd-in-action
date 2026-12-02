@@ -47,6 +47,8 @@ public class DesignAndOrderTacosBrowserTest {
     buildAndSubmitATaco("Basic Taco", "FLTO", "GRBF", "CHED", "TMTO", "SLSA");
     clickBuildAnotherTaco();
     buildAndSubmitATaco("Another Taco", "COTO", "CARN", "JACK", "LETC", "SRCR");
+    assertThat(browser.getCurrentUrl()).isEqualTo(cartPageUrl());
+    browser.findElement(By.cssSelector("a[id='checkout']")).click();
     fillInAndSubmitOrderForm();
     assertThat(browser.getCurrentUrl()).isEqualTo(homePageUrl());
   }
@@ -123,7 +125,6 @@ public class DesignAndOrderTacosBrowserTest {
     assertIngredient(sauceGroup, 1, "SRCR", "Sour Cream");
   }
 
-
   private void fillInAndSubmitOrderForm() {
     assertThat(browser.getCurrentUrl()).startsWith(orderDetailsPageUrl());
     fillField("input#deliveryName", "Ima Hungry");
@@ -138,6 +139,9 @@ public class DesignAndOrderTacosBrowserTest {
   }
 
   private void submitEmptyOrderForm() {
+    assertThat(browser.getCurrentUrl()).isEqualTo(cartPageUrl());
+    browser.findElement(By.cssSelector("a[id='checkout']")).click();
+
     assertThat(browser.getCurrentUrl()).isEqualTo(currentOrderDetailsPageUrl());
     browser.findElement(By.cssSelector("form")).submit();
 
@@ -154,8 +158,7 @@ public class DesignAndOrderTacosBrowserTest {
         "Zip code is required",
         "Not a valid credit card number",
         "Must be formatted MM/YY",
-        "Invalid CVV"
-        );
+        "Invalid CVV");
   }
 
   private List<String> getValidationErrorTexts() {
@@ -167,7 +170,10 @@ public class DesignAndOrderTacosBrowserTest {
   }
 
   private void submitInvalidOrderForm() {
-    assertThat(browser.getCurrentUrl()).startsWith(orderDetailsPageUrl());
+    assertThat(browser.getCurrentUrl()).isEqualTo(cartPageUrl());
+    browser.findElement(By.cssSelector("a[id='checkout']")).click(); // เช็ก selector จริงใน cart.html
+
+    assertThat(browser.getCurrentUrl()).isEqualTo(currentOrderDetailsPageUrl());
     fillField("input#deliveryName", "I");
     fillField("input#deliveryStreet", "1");
     fillField("input#deliveryCity", "F");
@@ -186,8 +192,7 @@ public class DesignAndOrderTacosBrowserTest {
         "Please correct the problems below and resubmit.",
         "Not a valid credit card number",
         "Must be formatted MM/YY",
-        "Invalid CVV"
-        );
+        "Invalid CVV");
   }
 
   private void fillField(String fieldName, String value) {
@@ -197,7 +202,7 @@ public class DesignAndOrderTacosBrowserTest {
   }
 
   private void assertIngredient(WebElement ingredientGroup,
-                                int ingredientIdx, String id, String name) {
+      int ingredientIdx, String id, String name) {
     List<WebElement> proteins = ingredientGroup.findElements(By.tagName("div"));
     WebElement ingredient = proteins.get(ingredientIdx);
     assertThat(
@@ -214,10 +219,9 @@ public class DesignAndOrderTacosBrowserTest {
   }
 
   private void clickBuildAnotherTaco() {
-    assertThat(browser.getCurrentUrl()).startsWith(orderDetailsPageUrl());
+    assertThat(browser.getCurrentUrl()).startsWith(cartPageUrl());
     browser.findElement(By.cssSelector("a[id='another']")).click();
   }
-
 
   //
   // URL helper methods
@@ -232,6 +236,10 @@ public class DesignAndOrderTacosBrowserTest {
 
   private String orderDetailsPageUrl() {
     return homePageUrl() + "orders";
+  }
+
+  private String cartPageUrl() {
+    return homePageUrl() + "cart";
   }
 
   private String currentOrderDetailsPageUrl() {

@@ -46,31 +46,31 @@ public class DesignTacoControllerTest {
     ingredients = Arrays.asList(
       new Ingredient("FLTO", "Flour Tortilla", Type.WRAP, new BigDecimal("1.50")),
       new Ingredient("COTO", "Corn Tortilla", Type.WRAP, new BigDecimal("1.50")),
-      new Ingredient("GRBF", "Ground Beef", Type.PROTEIN, new BigDecimal("2.50")),
-      new Ingredient("CARN", "Carnitas", Type.PROTEIN, new BigDecimal("2.75")),
-      new Ingredient("TMTO", "Diced Tomatoes", Type.VEGGIES, new BigDecimal("0.75")),
-      new Ingredient("LETC", "Lettuce", Type.VEGGIES, new BigDecimal("0.50")),
-      new Ingredient("CHED", "Cheddar", Type.CHEESE, new BigDecimal("1.00")),
-      new Ingredient("JACK", "Monterrey Jack", Type.CHEESE, new BigDecimal("1.00")),
-      new Ingredient("SLSA", "Salsa", Type.SAUCE, new BigDecimal("0.50")),
-      new Ingredient("SRCR", "Sour Cream", Type.SAUCE, new BigDecimal("0.75"))
+      new Ingredient("GRBF", "Ground Beef", Type.PROTEIN, new BigDecimal("1.50")),
+      new Ingredient("CARN", "Carnitas", Type.PROTEIN, new BigDecimal("1.50")),
+      new Ingredient("TMTO", "Diced Tomatoes", Type.VEGGIES, new BigDecimal("1.50")),
+      new Ingredient("LETC", "Lettuce", Type.VEGGIES, new BigDecimal("1.50")),
+      new Ingredient("CHED", "Cheddar", Type.CHEESE, new BigDecimal("1.50")),
+      new Ingredient("JACK", "Monterrey Jack", Type.CHEESE, new BigDecimal("1.50")),
+      new Ingredient("SLSA", "Salsa", Type.SAUCE, new BigDecimal("1.50")),
+      new Ingredient("SRCR", "Sour Cream", Type.SAUCE, new BigDecimal("1.50"))
     );
 
     when(ingredientRepository.findAll())
         .thenReturn(ingredients);
 
     when(ingredientRepository.findById("FLTO")).thenReturn(Optional.of(new Ingredient("FLTO", "Flour Tortilla", Type.WRAP, new BigDecimal("1.50"))));
-    when(ingredientRepository.findById("GRBF")).thenReturn(Optional.of(new Ingredient("GRBF", "Ground Beef", Type.PROTEIN, new BigDecimal("2.50"))));
-    when(ingredientRepository.findById("CHED")).thenReturn(Optional.of(new Ingredient("CHED", "Cheddar", Type.CHEESE, new BigDecimal("1.00"))));
+    when(ingredientRepository.findById("GRBF")).thenReturn(Optional.of(new Ingredient("GRBF", "Ground Beef", Type.PROTEIN, new BigDecimal("1.50"))));
+    when(ingredientRepository.findById("CHED")).thenReturn(Optional.of(new Ingredient("CHED", "Cheddar", Type.CHEESE, new BigDecimal("1.50"))));
     
     design = new Taco();
     design.setName("Test Taco");
 
     design.setIngredients(
         Arrays.asList(
-            new Ingredient("FLTO", "Flour Tortilla", Type.WRAP,new BigDecimal("1.50")),
-            new Ingredient("GRBF", "Ground Beef", Type.PROTEIN, new BigDecimal("2.50")),
-            new Ingredient("CHED", "Cheddar", Type.CHEESE, new BigDecimal("1.00"))
+            new Ingredient("FLTO", "Flour Tortilla", Type.WRAP, new BigDecimal("1.50")),
+            new Ingredient("GRBF", "Ground Beef", Type.PROTEIN, new BigDecimal("1.50")),
+            new Ingredient("CHED", "Cheddar", Type.CHEESE, new BigDecimal("1.50"))
           )
         );
   }
@@ -93,7 +93,7 @@ public class DesignTacoControllerTest {
         .content("name=Test+Taco&ingredients=FLTO,GRBF,CHED")
         .contentType(MediaType.APPLICATION_FORM_URLENCODED))
         .andExpect(status().is3xxRedirection())
-        .andExpect(header().stringValues("Location", "/orders/current"));
+        .andExpect(header().stringValues("Location", "/cart"));
   }
 
 }
