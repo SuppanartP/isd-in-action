@@ -2,6 +2,7 @@ package tacos.web.api;
 
 import java.util.Optional;
 
+import org.springframework.dao.EmptyResultDataAccessException; // + ลบ curl taco
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.DeleteMapping;     // + ลบ curl taco
 
 import tacos.Taco;
 import tacos.data.TacoRepository;
@@ -45,6 +47,16 @@ public class TacoController {
   @GetMapping("/{id}")
   public Optional<Taco> tacoById(@PathVariable("id") Long id) {
     return tacoRepo.findById(id);
+  }
+
+  @DeleteMapping("/{id}")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  public void deleteTaco(@PathVariable("id") Long id) {
+    try {
+      tacoRepo.deleteById(id);
+    } catch (EmptyResultDataAccessException e) {
+      // ไม่พบรหัสนี้ใน DB ก็ไม่ให้เด้ง 500
+    }
   }
 
   /*
